@@ -138,7 +138,7 @@ export default function App() {
   return (
     <div className="app">
       <header>
-        <h1>ConceptNet Graph Debug</h1>
+        <h1>Anya Graph Explorer</h1>
         <p className="muted">Ask a grounded question, or browse the graph directly.</p>
       </header>
 

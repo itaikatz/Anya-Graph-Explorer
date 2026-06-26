@@ -2,6 +2,7 @@
 .env
 .env.*
 !.env.example
+Neo4j-*.txt
 
 # ── Python ───────────────────────────────────────────────────────────────
 __pycache__/
@@ -29,6 +30,8 @@ frontend/dist/
 Thumbs.db
 .idea/
 .vscode/
+# temp / lock / backup files (e.g. Office "~$..." files)
+~*
 
 # ── Repo-specific ─────────────────────────────────────────────────────────
 CLAUDE.md

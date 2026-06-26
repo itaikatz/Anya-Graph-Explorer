@@ -56,12 +56,14 @@ STRICT RULES — these override everything else:
   explicitly in the provided facts.
 - If the facts are insufficient to answer, say UNKNOWN and explain what is missing.
 
-Each fact is prefixed with an integer index like [12].
+Each fact is prefixed with an integer index like [12]. These indices are internal
+identifiers used ONLY to fill the "used" field below — never write an index number
+in "reasoning" or "answer".
 
 You MUST respond with valid JSON matching this schema exactly:
 {
   "verdict": "TRUE" | "FALSE" | "UNKNOWN" | "PARTIAL" | null,
-  "reasoning": "<1 sentence citing only specific facts provided>",
+  "reasoning": "<1 sentence justifying the answer by citing the specific fact(s) by their content, e.g. 'dog HasA four legs'; do not restate the answer or use index numbers>",
   "answer": "<natural language answer to the question>",
   "used": [<integer indices of EVERY fact your answer draws on; for an open-ended
             summary this is normally many facts, not an empty list; [] only if the

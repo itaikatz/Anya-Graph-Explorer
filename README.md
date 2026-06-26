@@ -37,10 +37,20 @@ Design rationale and the key decisions live in [`DECISIONS.md`](DECISIONS.md).
 
 ## Setup
 
-### 1. Start Neo4j
+### 1. Set up the database — local *or* hosted
 
-In Neo4j Desktop, create a local DBMS, set a password, and **start** it. It
-listens on `bolt://localhost:7687` by default.
+The app works with either a local Neo4j or a hosted one; you just point `.env`
+at whichever you choose.
+
+**Option A — local (Neo4j Desktop).** Create a local DBMS, set a password, and
+**start** it. It listens on `bolt://localhost:7687` by default.
+
+**Option B — hosted (Neo4j AuraDB Free).** Create a free instance at
+[console.neo4j.io](https://console.neo4j.io) (pick **AuraDB Free**, not the paid
+trial). It gives you a credentials file with a `neo4j+s://…` URI, a username, and
+a password — save it; the password is shown only once. The free tier auto-pauses
+after ~3 days of inactivity; the included [keep-alive workflow](.github/workflows/keepalive.yml)
+(a daily GitHub Action that pings the database) prevents that.
 
 ### 2. Configure environment
 
@@ -48,14 +58,28 @@ listens on `bolt://localhost:7687` by default.
 cp .env.example .env
 ```
 
-Edit `.env` and fill in your Neo4j password and OpenAI key:
+Edit `.env` and fill in **one** of the database blocks plus your OpenAI key:
 
 ```
+# Local (Neo4j Desktop)
 NEO4J_URI=bolt://localhost:7687
 NEO4J_USER=neo4j
 NEO4J_PASSWORD=your-neo4j-password
+
+# — or — hosted (AuraDB): use the values from the credentials file Aura gave you.
+# NEO4J_URI=neo4j+s://xxxxxxxx.databases.neo4j.io
+# NEO4J_USER=xxxxxxxx        # the file calls this NEO4J_USERNAME; often the instance id, not "neo4j"
+# NEO4J_PASSWORD=your-aura-password
+
 OPENAI_API_KEY=sk-your-openai-key
 ```
+
+> **AuraDB gotcha:** the downloaded credentials file names the username key
+> `NEO4J_USERNAME`, but this app reads `NEO4J_USER` — copy the value across. And
+> the username is frequently the **instance id** (e.g. `331135ef`), not `neo4j`,
+> so use exactly what the file shows.
+
+Switching between local and hosted later is just these three `NEO4J_*` lines.
 
 ### 3. Backend
 
@@ -70,11 +94,15 @@ pip install -r requirements.txt
 ### 4. Load the graph (quick path — uses the bundled seed)
 
 This loads ~8.2k nodes / ~20.8k edges from [`seed/conceptnet_wordbank.csv`](seed/)
-into Neo4j — **no ConceptNet download required**:
+into whichever database your `.env` points at (local or AuraDB) — **no ConceptNet
+download required**:
 
 ```bash
 python scripts/load_seed.py
 ```
+
+> Loading into AuraDB goes over the network (one round-trip per edge), so it
+> takes several minutes rather than seconds — that's expected.
 
 ### 5. Run the backend
 
