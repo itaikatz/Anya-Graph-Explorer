@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { api, baseUrl, type QueryResponse, type Edge, type PathResponse } from "./api/client";
 import GraphCanvas from "./GraphCanvas";
 import Autocomplete from "./Autocomplete";
@@ -80,6 +80,12 @@ export default function App() {
   // Two source-separated views (DECISIONS.md D17): canonical ConceptNet + learned.
   const [graph, setGraph] = useState<Graph>({ edges: [], anchors: [], label: "" });
   const [learned, setLearned] = useState<Graph>({ edges: [], anchors: [], label: "" });
+
+  // Start every session from a blank slate: wipe the learned region on page load
+  // (silent — no confirm; the "Clear learned data" button still confirms).
+  useEffect(() => {
+    fetch(`${baseUrl}/learned/clear?user=User`, { method: "POST" }).catch(() => {});
+  }, []);
 
   const displayed = useMemo(() => computeDisplayed(graph.edges), [graph.edges]);
   const learnedDisplayed = useMemo(() => computeDisplayed(learned.edges), [learned.edges]);
