@@ -1,29 +1,15 @@
 """
 graph.py
-Neo4j connection and all Cypher queries.
-
-The driver is initialised once at import time from environment variables.
-Switching from local Docker to AuraDB only requires changing NEO4J_URI in .env.
+Cypher queries against the canonical ConceptNet region (:Concept). Powers /query
+retrieval and /explore/*. The Neo4j driver lives in db.py; the learned region
+(:LearnedConcept) lives in learning.py.
 """
 
-import os
 import time
 import logging
-from dotenv import load_dotenv
-from pathlib import Path
-from neo4j import GraphDatabase
 
+from backend.db import driver
 from backend.models import Edge
-
-logging.basicConfig(level=logging.INFO, format="%(asctime)s  %(message)s")
-
-load_dotenv(Path(__file__).parent.parent / ".env", override=True)
-
-driver = GraphDatabase.driver(
-    os.getenv("NEO4J_URI"),
-    auth=(os.getenv("NEO4J_USER"), os.getenv("NEO4J_PASSWORD")),
-    keep_alive=True,  # prevents Docker/OS from dropping idle TCP connections
-)
 
 
 def fetch_subgraph(concepts: list[str]) -> list[Edge]:

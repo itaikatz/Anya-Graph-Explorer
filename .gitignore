@@ -35,3 +35,5 @@ Thumbs.db
 
 # ── Repo-specific ─────────────────────────────────────────────────────────
 CLAUDE.md
+# pptx intermediates (unpacked to read the progress report)
+/report/unpacked/

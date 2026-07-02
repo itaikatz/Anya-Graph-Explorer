@@ -51,6 +51,51 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/teach": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Teach Utterance
+         * @description Ingest an utterance into the semantic learned region.
+         *
+         *     Runs the full pipeline (intent gate → first-person rewrite → typed extraction)
+         *     and returns a per-stage trace. With dry_run (the default) nothing is written;
+         *     with dry_run=false the triples are persisted into the :LearnedConcept region.
+         */
+        post: operations["teach_utterance_teach_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/learned/clear": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Clear Learned Region
+         * @description Delete all learned facts for a user (the :LearnedConcept region). Cannot touch
+         *     canonical :Concept — the UI confirms before calling this (destructive).
+         */
+        post: operations["clear_learned_region_learned_clear_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/explore/search": {
         parameters: {
             query?: never;
@@ -115,6 +160,11 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** ClearLearnedResponse */
+        ClearLearnedResponse: {
+            /** Deleted */
+            deleted: number;
+        };
         /** Edge */
         Edge: {
             /** Start */
@@ -130,11 +180,26 @@ export interface components {
              * @default conceptnet
              */
             source: string;
+            /** Fact */
+            fact?: string | null;
             /**
              * Used
              * @default false
              */
             used: boolean;
+            /** Similarity */
+            similarity?: number | null;
+        };
+        /** ExtractedTriple */
+        ExtractedTriple: {
+            /** Start */
+            start: string;
+            /** Relation */
+            relation: string;
+            /** End */
+            end: string;
+            /** Fact */
+            fact: string;
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -186,6 +251,46 @@ export interface components {
             /** Subgraph Edges */
             subgraph_edges: components["schemas"]["Edge"][];
         };
+        /** TeachRequest */
+        TeachRequest: {
+            /** Utterance */
+            utterance: string;
+            /**
+             * User
+             * @default User
+             */
+            user: string;
+            /**
+             * Dry Run
+             * @default true
+             */
+            dry_run: boolean;
+        };
+        /** TeachResponse */
+        TeachResponse: {
+            /** Dry Run */
+            dry_run: boolean;
+            /** Skipped */
+            skipped?: string | null;
+            stages: components["schemas"]["TeachStages"];
+            stored?: components["schemas"]["WouldStore"] | null;
+        };
+        /**
+         * TeachStages
+         * @description Per-step trace of the ingestion pipeline (the debug view).
+         */
+        TeachStages: {
+            /** Intent */
+            intent: string;
+            /** Rewritten */
+            rewritten?: string | null;
+            /**
+             * Triples
+             * @default []
+             */
+            triples: components["schemas"]["ExtractedTriple"][];
+            would_store?: components["schemas"]["WouldStore"] | null;
+        };
         /** ValidationError */
         ValidationError: {
             /** Location */
@@ -198,6 +303,16 @@ export interface components {
             input?: unknown;
             /** Context */
             ctx?: Record<string, never>;
+        };
+        /**
+         * WouldStore
+         * @description What a real write would create — surfaced so a dry-run stays observable.
+         */
+        WouldStore: {
+            /** Nodes */
+            nodes: string[];
+            /** Edges */
+            edges: components["schemas"]["ExtractedTriple"][];
         };
     };
     responses: never;
@@ -259,6 +374,70 @@ export interface operations {
                 };
                 content: {
                     "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    teach_utterance_teach_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TeachRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeachResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    clear_learned_region_learned_clear_post: {
+        parameters: {
+            query?: {
+                user?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClearLearnedResponse"];
                 };
             };
             /** @description Validation Error */

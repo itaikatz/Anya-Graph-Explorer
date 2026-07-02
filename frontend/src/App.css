@@ -32,6 +32,35 @@ header h1 {
   }
 }
 
+/* Explore Graph: full-width collapsible band between the input panels and the
+   canvases. Collapsed by default (plain <details>); the summary is the toggle. */
+.explore-panel {
+  margin-top: 20px;
+}
+.explore-summary {
+  color: var(--text-h);
+  font-size: 18px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.explore-panel[open] .explore-summary {
+  margin-bottom: 12px;
+}
+/* Keep the single-node search from stretching absurdly wide at full width. */
+.explore-row {
+  max-width: 460px;
+}
+/* Let the path inputs + button wrap instead of overflowing on narrow screens. */
+.path .row {
+  flex-wrap: wrap;
+}
+
+/* Reserve equal height for the panel hint lines so the Ask/Teach inputs sit at
+   the same vertical position even when one hint wraps to two lines. */
+.hint {
+  min-height: 2.6em;
+}
+
 .panel {
   background: var(--panel);
   border: 1px solid var(--border);
@@ -165,6 +194,60 @@ button:disabled {
   margin: 0 0 10px;
 }
 
+/* Two source-separated canvases: canonical ConceptNet + learned (DECISIONS.md D17). */
+.canvases {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 24px;
+}
+@media (max-width: 860px) {
+  .canvases {
+    grid-template-columns: 1fr;
+  }
+}
+.canvas-col h3 {
+  color: var(--text-h);
+  font-size: 16px;
+  margin: 0 0 8px;
+}
+.col-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+/* Secondary/destructive small button (e.g. "Clear learned data"). */
+.btn-sm {
+  padding: 4px 10px;
+  font-size: 13px;
+  background: transparent;
+  color: var(--muted);
+  border: 1px solid var(--border);
+}
+.btn-sm:hover:not(:disabled) {
+  color: #ef4444;
+  border-color: #ef4444;
+}
+
+/* Taught-facts list under the Teach panel. */
+.taught {
+  margin-top: 12px;
+}
+.taught .fact {
+  color: var(--text-h);
+  font-size: 14px;
+  padding: 3px 0;
+}
+.taught .rel {
+  color: var(--accent);
+  font-size: 11px;
+  font-family: var(--mono);
+}
+.skipped {
+  margin-top: 12px;
+}
+
 .canvas-wrap {
   margin-top: 20px;
 }
@@ -201,6 +284,10 @@ button:disabled {
 }
 .legend .sw.anchor {
   background: #db2777;
+}
+.legend .sw.learned {
+  background: transparent;
+  border: 2px solid #14b8a6;
 }
 .cy-wrap {
   position: relative;

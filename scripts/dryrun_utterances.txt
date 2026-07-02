@@ -1,0 +1,31 @@
+# Test utterances for the semantic typed-extractor dry-run.
+#   python scripts/learned_extract_dryrun.py --file scripts/dryrun_utterances.txt
+# Lines starting with # are ignored.
+
+# --- basics (regression) ---
+A quokka is an animal that can climb trees.
+Itai's dog is named Fido.
+My dog's name is Fido.
+Itai lives in Tel Aviv and works as a teacher.
+Penguins are birds that cannot fly.
+A hammer is a tool used for driving nails.
+Paris is the capital of France.
+My favorite food is pizza.
+
+# --- harder: multi-fact / run-on ---
+My brother John is a doctor who lives in Boston and drives a red Tesla.
+I have two sisters, Sarah and Emma, and Sarah is allergic to peanuts.
+
+# --- harder: comparatives / quantities / time ---
+A cheetah is faster than a dog.
+A dog has four legs and a tail.
+I was born in 1990.
+
+# --- harder: composition / causation / negation ---
+Water is made of hydrogen and oxygen.
+Eating too much sugar can cause cavities.
+Diamonds are very hard but not cheap.
+
+# --- harder: nested possession / opinion ---
+My friend's dog is named Rex.
+I think cats are smarter than dogs.
