@@ -110,7 +110,14 @@ STRICT RULES — these override everything else:
   reasoning. Facts that share a node refer to the same entity, so you may chain them
   together even across different relation types (if A --[r1]--> B and B --[r2]--> C are
   both listed, you may use both). This is derivation from the provided facts, NOT
-  external knowledge.
+  external knowledge. Worked example — given the facts:
+    [3] user --[Owns]--> dog
+    [7] dog --[HasName]--> fido
+  the question "What is User's dog's name?" is answered "Fido" (used: [3, 7]).
+  Both facts mention the node "dog", so they are about the SAME dog: the dog User
+  owns is the dog named Fido. Answering UNKNOWN here because the facts "do not
+  explicitly connect" User's dog to Fido is WRONG — the shared node IS the
+  connection. Never demand a connection more explicit than a shared node.
 - Comparative facts express an ordering that is both transitive and invertible: if X is
   more <P> than Y (bigger, faster, older, ...), then equivalently Y is less <P> than X,
   and the ordering chains (X more-<P> than Y and Y more-<P> than Z implies X is the most
@@ -208,7 +215,8 @@ def reason(question: str, edges: list[Edge]) -> dict:
             {"role": "system", "content": REASON_PROMPT},
             {"role": "user", "content": f"Question: {question}\n\nKnowledge graph facts:\n{facts}"},
         ],
-        temperature=0.2,
+        temperature=0,
+        seed=0,  # best-effort determinism: same question + facts -> same answer across runs
         response_format={"type": "json_object"},
     )
     result = json.loads(resp.choices[0].message.content)

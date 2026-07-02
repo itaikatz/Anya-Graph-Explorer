@@ -126,8 +126,12 @@ Rules:
 - Preferences (favorite / likes / wants) -> Desires (e.g. "my favorite food is
   pizza" -> person Desires pizza). Do NOT model preferences as Owns/HasName.
 - Possessions: a named person OWNS a physical thing or pet, with names captured
-  separately. e.g. "Itai's dog is named Fido" -> [Itai Owns dog] AND
-  [dog HasName Fido]. NEVER use Owns for people.
+  separately, and EVERY fact string about the possessed thing keeps the owner.
+  e.g. "Itai's dog is named Fido" -> two triples:
+    [Itai Owns dog]     fact: "Itai owns a dog"
+    [dog HasName Fido]  fact: "Itai's dog is named Fido"  (NEVER "The dog's name
+    is Fido" — dropping the owner loses whose dog the fact is about)
+  NEVER use Owns for people.
 - Do NOT over-decompose a SINGLE relationship into partial facts that lose its meaning.
   "X is the capital of Y", "X is faster than Y", "X is between Y and Z" each express ONE
   relationship the typed vocabulary can't capture precisely: emit ONE triple linking the
@@ -154,6 +158,8 @@ For EACH triple also return:
 - "fact": one short third-person sentence stating the fact in plain language. This
   is the PRIMARY record — keep the full nuance the typed relation may lose (e.g.
   "diamonds are very hard", "most birds can fly", "a cheetah is faster than a dog").
+  If the fact is about something that belongs to a person, the sentence must name
+  that person ("Itai's dog is named Fido", never "The dog's name is Fido").
 
 Return JSON exactly:
 {{"triples": [{{"start": "...", "relation": "...", "end": "...", "fact": "..."}}]}}
